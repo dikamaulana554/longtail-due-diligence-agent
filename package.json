@@ -1,0 +1,1 @@
+{"description":"LongTail Due-Diligence Agent — AI agent riset token Solana pakai data CoinGecko (CoinGecko x Superteam Long Tail hackathon)","engines":{"node":">=20"},"license":"MIT","main":"server.js","name":"longtail-due-diligence-agent","scripts":{"start":"node server.js"},"version":"1.0.0"}

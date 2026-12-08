@@ -1,0 +1,14 @@
+# Render Blueprint — deploy gratis (Free plan) dari repo ini.
+# COINGECKO_API_KEY diisi manual di dashboard Render (sync: false) dan
+# TIDAK PERNAH ditulis di file ini. Tanpa key pun aplikasi tetap jalan
+# (mode public CoinGecko + GeckoTerminal + Solana RPC).
+services:
+  - type: web
+    name: longtail-due-diligence-agent
+    env: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: COINGECKO_API_KEY
+        sync: false
