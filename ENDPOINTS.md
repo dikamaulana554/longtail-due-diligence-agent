@@ -95,3 +95,18 @@
 | **Pencarian token dari ticker/nama** | CoinGecko `/search?query=` (id + rank + gambar) lalu ambil alamat mint dari `/coins/{id}` → `platforms.solana` | Ini cara yang benar menemukan alamat mint — jangan hardcode alamat dari ingatan; **dua kali typo alamat ("263" BONK dan "jm" WIF) sudah terbukti menyebabkan 404 palsu** |
 
 **Aturan operasi (rate limit):** tidak satu pun dari ketiga API mengembalikan header `x-ratelimit-*`/`retry-after` dalam tes ini. Jangan mengandalkan header untuk throttling — implementasikan sendiri: cache harga 30–60 dtk, debounce pencarian, maks ~1 req/detik ke GeckoTerminal, dan backoff eksponensial saat menerima 429 (terutama Solana RPC). Total panggilan sesi tes ini: ~30 request tanpa satu pun 429, kecuali `getTokenLargestAccounts` yang 429 setiap kali.
+
+## Update 8 Des 2026 21:08 WIB — key Analyst aktif
+
+Key Analyst gratis Dika sudah diterima (via email CoinGecko) dan disimpan di `.env` lokal (di-`.gitignore`, tidak akan ter-commit). Verifikasi live:
+
+- `GET /ping` Pro API → `{"gecko_says":"(V3) To the Moon!"}` ✅
+- `GET /onchain/networks/solana/tokens/{mint}/top_holders` → ✅ (sebelumnya 401 tanpa key). BONK: 10 holder teratas menguasai **41,04
+## Update 8 Des 2026 21:08 WIB — key Analyst aktif
+
+Key Analyst gratis Dika sudah diterima (via email CoinGecko) dan disimpan di `.env` lokal (di-`.gitignore`, tidak akan ter-commit). Verifikasi live:
+
+- `GET /ping` Pro API → `{"gecko_says":"(V3) To the Moon!"}` OK
+- `GET /onchain/networks/solana/tokens/{mint}/top_holders` → OK (sebelumnya 401 tanpa key). BONK: 10 holder teratas menguasai **41,04%** suplai.
+- `server.js` kini memakai endpoint itu dulu untuk `safety.top10HoldersPct` (masuk skor risiko + tampilan memo); fallback tetap RPC `getTokenLargestAccounts` kalau key tidak ada / endpoint gagal.
+- Endpoint wallet CoinGecko (`/onchain/wallets/{address}`) mengembalikan 404 — wallet tetap dihitung via Solana RPC + GeckoTerminal seperti sebelumnya.

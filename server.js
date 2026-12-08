@@ -307,19 +307,35 @@ async function handleDiligence(query, res) {
       } catch (e) { warnings.push(`Solana getTokenSupply gagal: ${e.message}`); }
       await sleep(SOLANA_SLEEP_MS);
       try {
-        // RPC publik Solana me-rate-limit method ini dengan agresif (429 bahkan
+        // Dengan key Analyst, CoinGecko Pro /onchain top_holders memberi data
+        // holder langsung — jauh lebih andal daripada RPC publik yang sering 429.
+        if (CG_KEY && safety.top10HoldersPct === null) {
+          try {
+            const th = await cg(`/onchain/networks/solana/tokens/${mintAddress}/top_holders`);
+            const holders = th?.data?.attributes?.holders || [];
+            if (holders.length) {
+              safety.top10HoldersPct = holders.slice(0, 10).reduce((s, h) => s + Number(h.percentage || 0), 0);
+              safety.holdersCount = holders.length; // top holder yang dikembalikan API (20)
+              addSource('CoinGecko Pro — Onchain Top Holders', `${CG_BASE}/onchain/networks/solana/tokens/${mintAddress}/top_holders`);
+            }
+          } catch (e) { warnings.push(`CoinGecko top_holders gagal: ${e.message}`); }
+          await sleep(SLEEP_BETWEEN_CALLS_MS);
+        }
+        // Fallback: RPC publik Solana me-rate-limit method ini dengan agresif (429 bahkan
         // untuk panggilan tunggal yang terisolasi) — satu percobaan saja, gagal = null + note.
-        const largest = await solRpc('getTokenLargestAccounts', [mintAddress]);
-        const accounts = largest?.value || [];
-        if (accounts.length) {
-          const supplyRes = await solRpc('getTokenSupply', [mintAddress]);
-          const total = Number(supplyRes?.value?.amount || 0);
-          if (total > 0) {
-            const top10 = accounts.slice(0, 10).reduce((s, a) => s + Number(a.amount || 0), 0);
-            safety.top10HoldersPct = (top10 / total) * 100;
+        if (safety.top10HoldersPct === null) {
+          const largest = await solRpc('getTokenLargestAccounts', [mintAddress]);
+          const accounts = largest?.value || [];
+          if (accounts.length) {
+            const supplyRes = await solRpc('getTokenSupply', [mintAddress]);
+            const total = Number(supplyRes?.value?.amount || 0);
+            if (total > 0) {
+              const top10 = accounts.slice(0, 10).reduce((s, a) => s + Number(a.amount || 0), 0);
+              safety.top10HoldersPct = (top10 / total) * 100;
+            }
+            safety.holdersCount = accounts.length; // jumlah akun terbesar yang dikembalikan RPC (bukan total holder)
+            addSource('Solana RPC — getTokenLargestAccounts', SOL_RPC);
           }
-          safety.holdersCount = accounts.length; // jumlah akun terbesar yang dikembalikan RPC (bukan total holder)
-          addSource('Solana RPC — getTokenLargestAccounts', SOL_RPC);
         }
       } catch (e) {
         // RPC publik sering 429 untuk method ini — bukan fatal
