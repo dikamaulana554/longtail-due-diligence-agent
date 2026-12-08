@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LongTail Due-Diligence Agent</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="container">
+    <h1>LongTail Due-Diligence Agent</h1>
+    <p class="subtitle">AI-powered due diligence for long-tail Solana tokens &amp; wallets — market data, onchain safety, and a plain-English risk memo in one place.</p>
+    <p class="attribution">Market data by <a href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko API</a></p>
+  </div>
+</header>
+
+<main class="container">
+  <nav class="tabs" role="tablist" aria-label="Tools">
+    <button id="tab-btn-token" class="tab active" role="tab" aria-selected="true" aria-controls="tab-token" data-tab="tab-token">Token Due-Diligence</button>
+    <button id="tab-btn-wallet" class="tab" role="tab" aria-selected="false" aria-controls="tab-wallet" data-tab="tab-wallet">Wallet Check</button>
+  </nav>
+
+  <!-- ============ TAB 1: Token Due-Diligence ============ -->
+  <section id="tab-token" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-token">
+    <form id="token-form" class="search-row">
+      <label class="sr-only" for="token-input">Token ticker or Solana mint address</label>
+      <input id="token-input" type="text" placeholder="Ticker or Solana mint address (e.g. BONK)" autocomplete="off" spellcheck="false">
+      <button type="submit" id="analyze-btn">Analyze</button>
+    </form>
+    <div class="chips" aria-label="Quick examples">
+      <span>Try:</span>
+      <button type="button" class="chip" data-query="BONK">BONK</button>
+      <button type="button" class="chip" data-query="WIF">WIF</button>
+      <button type="button" class="chip" data-query="SOL">SOL</button>
+      <button type="button" class="chip" data-query="DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263">BONK mint address</button>
+    </div>
+
+    <div id="token-status" class="status" hidden></div>
+    <div id="token-error" class="error" hidden></div>
+    <div id="token-result" hidden></div>
+
+    <section class="trending" aria-labelledby="trending-heading">
+      <h2 id="trending-heading">Trending on Solana</h2>
+      <div id="trending-status" class="status">Loading trending tokens…</div>
+      <div id="trending-error" class="error" hidden></div>
+      <ul id="trending-list" class="trending-list"></ul>
+    </section>
+  </section>
+
+  <!-- ============ TAB 2: Wallet Check ============ -->
+  <section id="tab-wallet" class="tab-panel" hidden role="tabpanel" aria-labelledby="tab-btn-wallet">
+    <form id="wallet-form" class="search-row">
+      <label class="sr-only" for="wallet-input">Solana wallet address</label>
+      <input id="wallet-input" type="text" placeholder="Solana wallet address" autocomplete="off" spellcheck="false">
+      <button type="submit" id="wallet-btn">Check Wallet</button>
+    </form>
+    <div class="chips" aria-label="Example wallet">
+      <span>Try:</span>
+      <button type="button" class="chip" data-wallet="5h9ETLhJoCrZ93uKKwvnwbt9vWwoVvcVQKvMq158nUdN">Example wallet</button>
+    </div>
+
+    <div id="wallet-status" class="status" hidden></div>
+    <div id="wallet-error" class="error" hidden></div>
+    <div id="wallet-result" hidden></div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <p>Risk scores are computed by this app, not by CoinGecko. Not financial advice.</p>
+    <p>Market data by <a href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko API</a></p>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
