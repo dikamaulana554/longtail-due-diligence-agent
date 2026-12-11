@@ -4,7 +4,7 @@ A token due-diligence agent for Solana's long tail, built for the **CoinGecko ×
 
 Paste a ticker or a Solana mint address and the agent writes a short due-diligence memo from **live CoinGecko data** — price, market cap, liquidity, top pools, safety flags and same-category comparables — with **every number linked to its source**. A second tab checks any Solana wallet's holdings and values them live.
 
-- **Live demo:** _(deploy pending — see "Deploy" below)_
+- **Live demo:** https://longtail-due-diligence-agent.vercel.app
 - **Track:** AI Agents — Long Tail: AI Agents with CoinGecko Data
 - **Built:** 8 Dec 2026, during the hackathon window (1–15 Dec 2026)
 
