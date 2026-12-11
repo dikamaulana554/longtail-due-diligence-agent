@@ -648,7 +648,7 @@ function serveStatic(req, res) {
 // =====================================================================
 // Server
 // =====================================================================
-const server = http.createServer((req, res) => {
+function requestHandler(req, res) {
   const url = new URL(req.url, 'http://localhost');
   if (req.method !== 'GET') return json(res, 405, { ok: false, error: 'Hanya GET yang didukung.' });
   if (url.pathname === '/api/diligence') return handleDiligence(url.searchParams.get('query'), res);
@@ -656,8 +656,12 @@ const server = http.createServer((req, res) => {
   if (url.pathname === '/api/trending') return handleTrending(res);
   if (url.pathname === '/api/health') return json(res, 200, { ok: true, coingecko: CG_KEY ? 'pro' : 'public', time: new Date().toISOString() });
   return serveStatic(req, res);
-});
+}
 
-server.listen(PORT, () => {
-  console.log(`Long Tail backend jalan di http://localhost:${PORT} (CoinGecko: ${CG_KEY ? 'PRO (key disetel)' : 'public, tanpa key'})`);
-});
+if (require.main === module) {
+  http.createServer(requestHandler).listen(PORT, () => {
+    console.log(`Long Tail backend jalan di http://localhost:${PORT} (CoinGecko: ${CG_KEY ? 'PRO (key disetel)' : 'public, tanpa key'})`);
+  });
+}
+
+module.exports = requestHandler;
